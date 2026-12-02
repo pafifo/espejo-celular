@@ -1,4 +1,4 @@
-namespace EspejoCelular;
+﻿namespace EspejoCelular;
 
 /// Atajos de teclado y mouse para manejar el celular desde el PC, y qué hacer si algo falla.
 /// (Las teclas son las de scrcpy; «Alt» es la tecla Alt de la izquierda.)
@@ -101,6 +101,7 @@ public class AyudaForm : Form
         Nota("La X de la ventana principal solo la esconde: la app queda como ícono junto al\nreloj (o en la flechita ^). Clic en el ícono para abrirla; clic derecho para ver\ntodas las opciones o «Salir» para cerrarla del todo.");
 
         Titulo("Si algo falla");
+        Fila("Minimicé el celular", "Botón «Mostrar celular» (el mismo que lo minimiza) o clic en el ícono junto al reloj");
         Fila("No encuentra el celular", "Si lo reiniciaste, vuelve a activar «Depuración inalámbrica»");
         Fila("Se ve pero no responde", "Xiaomi/Redmi/POCO: activa «Depuración USB (ajustes de seguridad)»");
         Fila("No pega el texto", "Prueba con Alt + Mayús + V");

@@ -43,6 +43,8 @@ BARRA JUNTO AL CELULAR
 
 JUNTO AL RELOJ
 - La X esconde la ventana; la app queda como ícono junto al reloj.
+- Con el espejo abierto, el botón "Minimizar celular" esconde la ventana del
+  celular y "Mostrar celular" la trae de vuelta (o un clic en el ícono del reloj).
 - Clic derecho en el ícono: todas las opciones, "Atajos y ayuda" y "Salir".
 
 INCLUYE

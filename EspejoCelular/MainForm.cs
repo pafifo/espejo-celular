@@ -94,7 +94,7 @@ public partial class MainForm : Form
             Font = new Font("Segoe UI Semibold", 11f), Cursor = Cursors.Hand,
         };
         btnConectar.FlatAppearance.BorderSize = 0;
-        btnConectar.Click += async (_, _) => await ConectarYMostrar();
+        btnConectar.Click += async (_, _) => { if (scrcpy != null) AlternarEspejo(); else await ConectarYMostrar(); };
         Controls.Add(btnConectar);
 
         btnDetener = new Button { Text = "Cerrar espejo", Location = new Point(330, 168), Size = new Size(150, 48), Enabled = false };
@@ -169,7 +169,7 @@ public partial class MainForm : Form
         var tip = new ToolTip { AutoPopDelay = 12000, InitialDelay = 400, ReshowDelay = 200 };
         tip.SetToolTip(logo, "Ojo Digital MediaLab · abre ojodigital.cl");
         tip.SetToolTip(lblVersion, "Versión instalada de Espejo Celular");
-        tip.SetToolTip(btnConectar, "Busca tu celular en el wifi y abre su pantalla en una ventana del PC.");
+        tip.SetToolTip(btnConectar, "Busca tu celular en el wifi y abre su pantalla en una ventana del PC. Con el espejo abierto el mismo botón la minimiza («Minimizar celular») o la vuelve a mostrar («Mostrar celular»).");
         tip.SetToolTip(btnDetener, "Cierra la ventana del celular. El celular queda vinculado.");
         tip.SetToolTip(btnVincular, "Primera vez o celular nuevo: lo vincula escaneando un código QR o con un código de 6 números.");
         tip.SetToolTip(btnOlvidar, "Borra el celular guardado en esta app. Para usarlo de nuevo hay que vincularlo otra vez.");
@@ -250,7 +250,7 @@ public partial class MainForm : Form
 
     void Ocupado(bool si)
     {
-        btnConectar.Enabled = !si && scrcpy == null;
+        btnConectar.Enabled = !si;
         btnVincular.Enabled = !si;
         btnOlvidar.Enabled = !si;
         UseWaitCursor = si;
@@ -582,6 +582,8 @@ public partial class MainForm : Form
             if (grabadora.Activa) await DetenerGrabacion();
             btnDetener.Enabled = false;
             btnConectar.Enabled = true;
+            relojBoton.Stop();
+            btnConectar.Text = "Conectar y mostrar";
             string err; lock (errores) err = errores.ToString();
             if (codigo == 0 || codigo == 2)
                 Estado(NombreCelular, "Espejo cerrado.", Gris);
@@ -601,10 +603,60 @@ public partial class MainForm : Form
         scrcpy = p;
         serialEspejo = serial;
         btnDetener.Enabled = true;
-        btnConectar.Enabled = false;
+        btnConectar.Enabled = true;
+        btnConectar.Text = "Minimizar celular";
+        relojBoton.Tick -= PintarBotonEspejo;
+        relojBoton.Tick += PintarBotonEspejo;
+        relojBoton.Start();
         Estado(NombreCelular, "Conectado por wifi · " + serial, Verde);
         MontarBarra(p);
     }
+
+    /// Trae de vuelta la ventana del celular (por ejemplo si se minimizó).
+    public void MostrarEspejo()
+    {
+        if (scrcpy is not { HasExited: false } p) return;
+        var h = BarraEspejo.VentanaDe(p.Id);
+        if (h == IntPtr.Zero) return;
+        if (IsIconic(h)) ShowWindow(h, 9); // SW_RESTORE
+        else ShowWindow(h, 5);             // SW_SHOW
+        SetForegroundWindow(h);
+        barra?.Ubicar();
+    }
+
+    /// Un solo botón: minimiza la ventana del celular o la vuelve a mostrar.
+    public void AlternarEspejo()
+    {
+        if (scrcpy is not { HasExited: false } p) return;
+        var h = BarraEspejo.VentanaDe(p.Id);
+        if (h == IntPtr.Zero) return;
+        if (IsIconic(h)) MostrarEspejo();
+        else ShowWindow(h, 6); // SW_MINIMIZE
+        PintarBotonEspejo(null, EventArgs.Empty);
+        // Windows termina de restaurar la ventana un instante después: volver a mirar.
+        _ = Task.Delay(500).ContinueWith(_ => { try { BeginInvoke(() => PintarBotonEspejo(null, EventArgs.Empty)); } catch { } });
+    }
+
+    /// true si la ventana del celular está minimizada.
+    bool EspejoMinimizado()
+    {
+        if (scrcpy is not { HasExited: false } p) return false;
+        var h = BarraEspejo.VentanaDe(p.Id);
+        return h != IntPtr.Zero && IsIconic(h);
+    }
+
+    // El texto del botón sigue al estado de la ventana (también si se minimiza con su propio botón).
+    readonly System.Windows.Forms.Timer relojBoton = new() { Interval = 400 };
+    void PintarBotonEspejo(object? s, EventArgs e)
+    {
+        if (scrcpy == null) return;
+        var texto = EspejoMinimizado() ? "Mostrar celular" : "Minimizar celular";
+        if (btnConectar.Text != texto) btnConectar.Text = texto;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
 
     void CerrarEspejo()
     {
@@ -635,6 +687,7 @@ public partial class MainForm : Form
         CerrarBarra();
         barra = new BarraEspejo(hwnd, cfg.SiempreVisible);
         barra.Diag += s => BeginInvoke(() => Registro(s));
+        barra.CambioVentana += () => PintarBotonEspejo(null, EventArgs.Empty);
         Registro("Barra lista sobre el espejo.");
         barra.Captura.Click += async (_, _) => await Capturar(false);
         barra.WhatsApp.Click += async (_, _) => await Capturar(true);

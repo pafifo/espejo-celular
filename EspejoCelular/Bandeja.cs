@@ -120,6 +120,8 @@ public partial class MainForm
         abrir.Click += (_, _) => MostrarVentana();
         abrir.ToolTipText = "Muestra la ventana principal de la app.";
 
+        var mostrar = new ToolStripMenuItem("Mostrar celular") { ToolTipText = "Minimiza la ventana del celular o la vuelve a mostrar." };
+        mostrar.Click += (_, _) => AlternarEspejo();
         var conectar = new ToolStripMenuItem("Conectar y mostrar");
         conectar.Click += async (_, _) =>
         {
@@ -187,7 +189,7 @@ public partial class MainForm
         menu.Items.AddRange(new ToolStripItem[]
         {
             abrir, new ToolStripSeparator(),
-            conectar, captura, whatsapp, grabar, archivo, new ToolStripSeparator(),
+            mostrar, conectar, captura, whatsapp, grabar, archivo, new ToolStripSeparator(),
             opciones, vincular, ayuda, new ToolStripSeparator(),
             web, gh, new ToolStripSeparator(),
             new ToolStripMenuItem("v" + Version) { Enabled = false },
@@ -201,6 +203,8 @@ public partial class MainForm
             bool hayEspejo = scrcpy != null;
             conectar.Text = hayEspejo ? "Cerrar espejo" : "Conectar y mostrar";
             conectar.Enabled = hayEspejo || btnConectar.Enabled;
+            mostrar.Visible = hayEspejo;
+            mostrar.Text = EspejoMinimizado() ? "Mostrar celular" : "Minimizar celular";
             captura.Enabled = whatsapp.Enabled = grabar.Enabled = archivo.Enabled = barra != null;
             grabar.Text = grabadora.Activa ? "Detener grabación" : "Grabar";
             foreach (ToolStripItem it in opciones.DropDownItems)
@@ -216,7 +220,8 @@ public partial class MainForm
             ContextMenuStrip = menu,
             Visible = true,
         };
-        bandeja.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) MostrarVentana(); };
+        // Clic en el ícono: muestra la app y, si el espejo está abierto, también la ventana del celular.
+        bandeja.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) { MostrarVentana(); MostrarEspejo(); } };
         _ = PedirIconoVisible();
         bandeja.BalloonTipClicked += (_, _) => MostrarVentana();
     }

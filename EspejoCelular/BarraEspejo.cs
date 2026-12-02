@@ -11,6 +11,8 @@ public class BarraEspejo : Form
 {
     IntPtr espejo;
     public event Action<string>? Diag;
+    /// La ventana del celular se minimizó o se restauró.
+    public event Action? CambioVentana;
     readonly uint pid;
     readonly WinEventDelegate alMoverse, alFrente;
     IntPtr gancho1, gancho2;
@@ -63,6 +65,7 @@ public class BarraEspejo : Form
         alFrente = (_, evento, hwnd, idObjeto, _, _, _) =>
         {
             if (evento == 0x0003 || evento == 0x0016 || evento == 0x0017) BeginInvoke(Ubicar);
+            if ((evento == 0x0016 || evento == 0x0017) && hwnd == espejo) BeginInvoke(() => CambioVentana?.Invoke());
         };
         respaldo.Tick += (_, _) => Ubicar();
         Acomodar();
