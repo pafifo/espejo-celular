@@ -365,6 +365,18 @@ public partial class MainForm : Form
 
         var todos = await adb.Dispositivos();
         var listos = todos.Where(d => d.Listo).ToList();
+
+        // Por cable primero: es más rápido y estable que cualquier wifi.
+        // (Por USB el número de serie no lleva «:»; los emuladores se ignoran.)
+        foreach (var d in listos.Where(d => !d.Serial.Contains(':') && !d.Serial.StartsWith("emulator-")))
+        {
+            if (!hayRecordado || SerieEsperada == null || d.Serial == SerieEsperada
+                || await adb.Propiedad(d.Serial, "ro.serialno") == SerieEsperada)
+            {
+                Registro("Celular conectado por cable USB: se usa el cable.");
+                return d.Serial;
+            }
+        }
         var ya = listos.FirstOrDefault(d => EsElRecordado(d.Serial));
         if (ya != null) return ya.Serial;
         if (!hayRecordado && listos.Count == 1) return listos[0].Serial; // ej. conectado por cable
@@ -460,6 +472,8 @@ public partial class MainForm : Form
     async Task<string> AsegurarPuertoFijo(string serial)
     {
         if (adb == null || !cfg.PuertoFijo || serial.EndsWith(":5555")) return serial;
+        // Por cable se queda en el cable (más rápido); el puerto fijo es solo para el wifi.
+        if (!serial.Contains(':') && !serial.StartsWith("emulator-")) return serial;
         var ip = serial.Contains(':') && !serial.StartsWith("adb-") ? serial[..serial.LastIndexOf(':')] : null;
         if (ip == null)
         {
@@ -608,7 +622,7 @@ public partial class MainForm : Form
         relojBoton.Tick -= PintarBotonEspejo;
         relojBoton.Tick += PintarBotonEspejo;
         relojBoton.Start();
-        Estado(NombreCelular, "Conectado por wifi · " + serial, Verde);
+        Estado(NombreCelular, serial.Contains(':') ? "Conectado por wifi · " + serial : "Conectado por cable USB", Verde);
         MontarBarra(p);
     }
 

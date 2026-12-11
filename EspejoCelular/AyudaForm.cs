@@ -100,6 +100,9 @@ public class AyudaForm : Form
         Titulo("Junto al reloj");
         Nota("La X de la ventana principal solo la esconde: la app queda como ícono junto al\nreloj (o en la flechita ^). Clic en el ícono para abrirla; clic derecho para ver\ntodas las opciones o «Salir» para cerrarla del todo.");
 
+        Titulo("Por cable USB");
+        Nota("Si conectas el celular con un cable de datos, la app usa el cable (más rápido que el\nwifi). En el celular activa «Depuración USB» y acepta el aviso la primera vez.");
+
         Titulo("Si algo falla");
         Fila("Minimicé el celular", "Botón «Mostrar celular» (el mismo que lo minimiza) o clic en el ícono junto al reloj");
         Fila("No encuentra el celular", "Si lo reiniciaste, vuelve a activar «Depuración inalámbrica»");

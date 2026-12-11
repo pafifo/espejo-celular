@@ -20,6 +20,10 @@ PRIMERA VEZ (una sola vez por celular)
 CADA VEZ
 - Pulsa "Conectar y mostrar".
 
+POR CABLE USB (opcional, más rápido)
+- Activa "Depuración USB" en Opciones de desarrollador, conecta un cable de datos
+  y acepta el aviso en el celular. Si hay cable, la app lo usa en vez del wifi.
+
 CONTROLES (en la ventana del celular; Alt = la tecla Alt de la izquierda)
 - Clic = tocar. Clic y arrastrar = deslizar. Rueda = subir y bajar.
 - Clic derecho = atrás. Clic en la rueda = inicio. Ctrl + arrastrar = zoom.
